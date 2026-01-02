@@ -1,0 +1,139 @@
+# The Evolution of Todo Constitution
+
+## Core Principles
+
+### I. Spec-First Development
+
+Spec-first development is **mandatory** for all implementation work in this project.
+
+- Every feature MUST have an approved specification before any code is written
+- Specifications define purpose, inputs, outputs, constraints, and acceptance criteria
+- Specifications MUST NOT be changed after implementation starts
+- All implementation MUST be generated via Claude Code
+
+**Rationale**: Ensures predictable, verifiable outcomes by establishing clear requirements before committing resources to implementation.
+
+### II. Agentic Dev Stack
+
+All development MUST follow the Agentic Dev Stack workflow:
+
+1. **Spec** — Define requirements and acceptance criteria
+2. **Plan** — Generate architectural and implementation design
+3. **Tasks** — Break down into testable, actionable work items
+4. **Implement** — Execute tasks via Claude Code
+
+Each phase MUST complete and receive approval before proceeding to the next.
+
+**Rationale**: Provides a structured, traceable workflow that ensures quality at every stage and enables autonomous agent-driven development.
+
+### III. Simplicity First
+
+Simplicity, clarity, and correctness take priority over all other concerns.
+
+- Start with the simplest viable solution
+- YAGNI (You Aren't Gonna Need It) — do not add features not in specs
+- Avoid premature abstraction and optimization
+- Code MUST be clean, readable, and maintainable
+
+**Rationale**: Reduces complexity debt, improves maintainability, and ensures the codebase remains understandable as the project evolves.
+
+### IV. No Unauthorized Implementation
+
+Claude Code MUST adhere to strict implementation boundaries:
+
+- Generate a plan before writing any code
+- MUST NOT add features not defined in specifications
+- MUST ask for clarification if specifications are ambiguous
+- All generated code MUST match specs exactly
+
+**Rationale**: Prevents scope creep and ensures agent-generated code remains aligned with human intent and project requirements.
+
+### V. Authority Hierarchy
+
+When conflicts arise, the following hierarchy applies (highest to lowest):
+
+1. **Specs override code** — If implementation diverges from spec, the spec is correct
+2. **Correctness overrides speed** — Never sacrifice correctness for faster delivery
+3. **Simplicity overrides complexity** — Choose the simpler solution when equivalent
+
+This constitution is the **final authority** for Phase I.
+
+**Rationale**: Establishes clear resolution rules for ambiguous situations, ensuring consistent decision-making across the project.
+
+## Scope & Requirements
+
+### Phase I Scope
+
+This constitution applies to **Phase I only** with the following boundaries:
+
+**In Scope:**
+- In-memory Python CLI application
+- Single process, local execution
+- Five core features (Add, Delete, Update, View, Mark Complete)
+
+**Out of Scope (Explicitly Excluded):**
+- Persistence mechanisms
+- Databases
+- APIs
+- Cloud services
+- Network communication
+
+### Functional Requirements
+
+The application MUST implement all five core features:
+
+| ID | Feature | Description |
+|----|---------|-------------|
+| FR-001 | Add Task | Create a todo with ID, title, description, and status |
+| FR-002 | Delete Task | Remove a task by its ID |
+| FR-003 | Update Task | Modify title and/or description of existing task |
+| FR-004 | View Tasks | List all tasks with their current status |
+| FR-005 | Mark Complete | Toggle the completion state of a task |
+
+### Non-Functional Requirements
+
+| ID | Requirement | Constraint |
+|----|-------------|------------|
+| NFR-001 | Python Version | Python 3.13+ |
+| NFR-002 | Code Quality | Clean code and clear structure |
+| NFR-003 | Behavior | Deterministic — same input produces same output |
+| NFR-004 | CLI Output | Human-readable format |
+
+### Mandatory Project Structure
+
+constitution/       # This constitution document
+specs/phase-1/      # All specification history
+src/                # Generated Python source code
+README.md           # Project documentation
+CLAUDE.md           # Claude Code instructions
+
+## Quality Gates
+
+Phase I is complete **only if** all of the following criteria are met:
+
+- [x] QG-001: All 5 features work correctly per specification
+- [x] QG-002: Invalid input is handled safely (no crashes, clear error messages)
+- [x] QG-003: Code matches specifications exactly
+- [x] QG-004: All required deliverables exist (constitution, specs, src, README, CLAUDE.md)
+- [x] QG-005: Code runs on Python 3.13+
+- [x] QG-006: CLI output is human-readable
+
+## Governance
+
+### Amendment Procedure
+
+1. Proposed amendments MUST be documented with rationale
+2. Amendments MUST NOT contradict the Authority Hierarchy
+3. Version MUST be incremented according to semantic versioning:
+   - MAJOR: Backward incompatible governance/principle changes
+   - MINOR: New principle/section added or materially expanded
+   - PATCH: Clarifications, wording, typo fixes
+4. All PRs and reviews MUST verify compliance with this constitution
+
+### Compliance
+
+- All development work MUST reference this constitution as the source of truth
+- Complexity MUST be justified against Principle III (Simplicity First)
+- See CLAUDE.md for runtime development guidance specific to Claude Code
+
+Version: 1.0.0 | Ratified: 2025-12-31 | Last Amended: 2025-12-31

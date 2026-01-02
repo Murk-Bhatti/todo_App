@@ -1,0 +1,230 @@
+# Implementation Plan: Phase I – In-Memory Todo CLI
+
+**Branch**: `main` | **Date**: 2025-12-31 | **Spec**: [spec.md](./spec.md)
+**Input**: Feature specification from `/specs/phase-1/spec.md`
+
+## Summary
+
+Build an in-memory CLI Todo application in Python 3.13+ that implements five core features (Add, View, Update, Delete, Mark Complete) using only the standard library. The architecture follows a clean three-layer design: CLI → Service → Model, with in-memory storage managed by the service layer.
+
+## Technical Context
+
+**Language/Version**: Python 3.13+
+**Primary Dependencies**: Python standard library only (argparse for CLI)
+**Storage**: In-memory dictionary (dict) managed during runtime only
+**Testing**: Manual CLI execution against acceptance criteria
+**Target Platform**: Local execution (Windows/macOS/Linux)
+**Project Type**: Single project (CLI application)
+**Performance Goals**: N/A (single-user, local execution)
+**Constraints**: No external dependencies, no persistence, no side effects outside runtime
+**Scale/Scope**: Single user, in-memory only, ~100 lines of code
+
+## Constitution Check
+
+*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+
+| Principle | Requirement | Status |
+|-----------|-------------|--------|
+| I. Spec-First | Spec exists before plan | ✅ PASS - spec.md v1.1.0 complete |
+| II. Agentic Dev Stack | Following Spec → Plan → Tasks → Implement | ✅ PASS - currently in Plan phase |
+| III. Simplicity First | Simplest viable solution | ✅ PASS - stdlib only, 3-file structure |
+| IV. No Unauthorized Implementation | No features outside spec | ✅ PASS - implementing only FR-001 to FR-012 |
+| V. Authority Hierarchy | Spec takes precedence | ✅ PASS - documented in plan |
+
+**Quality Gates Alignment:**
+
+| Gate | Requirement | Plan Alignment |
+|------|-------------|----------------|
+| QG-001 | All 5 features work | 5 CLI commands mapped to 5 service methods |
+| QG-002 | Invalid input handled | Error handling in service layer + CLI validation |
+| QG-003 | Code matches specs | Acceptance scenarios drive implementation |
+| QG-004 | All artifacts exist | Constitution, specs, src, README, CLAUDE.md |
+| QG-005 | Python 3.13+ | Using type hints and modern Python features |
+| QG-006 | Human-readable output | Formatted CLI output with clear messages |
+
+## Architecture
+
+```text
+┌─────────────────────────────────────────────────────────────┐
+│                        CLI Layer                             │
+│                      (src/main.py)                          │
+│  ┌─────────┬─────────┬─────────┬─────────┬─────────────┐   │
+│  │   add   │  list   │ update  │ delete  │   complete  │   │
+│  └────┬────┴────┬────┴────┬────┴────┬────┴──────┬──────┘   │
+│       │         │         │         │           │           │
+└───────┼─────────┼─────────┼─────────┼───────────┼───────────┘
+        │         │         │         │           │
+        ▼         ▼         ▼         ▼           ▼
+┌─────────────────────────────────────────────────────────────┐
+│                      Service Layer                           │
+│                    (src/services.py)                         │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │                   TaskService                         │   │
+│  │  ┌──────────┬──────────┬──────────┬──────────────┐   │   │
+│  │  │add_task()│get_tasks()│update()  │toggle_complete│   │   │
+│  │  │          │          │delete()  │              │   │   │
+│  │  └──────────┴──────────┴──────────┴──────────────┘   │   │
+│  │                                                       │   │
+│  │  Storage: Dict[int, Task]    ID Counter: int          │   │
+│  └──────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+        │
+        ▼
+┌─────────────────────────────────────────────────────────────┐
+│                       Model Layer                            │
+│                     (src/models.py)                          │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │  @dataclass                                           │   │
+│  │  class Task:                                          │   │
+│  │      id: int                                          │   │
+│  │      title: str                                       │   │
+│  │      description: str = ""                            │   │
+│  │      completed: bool = False                          │   │
+│  └──────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## Project Structure
+
+### Documentation (this feature)
+
+```text
+specs/phase-1/
+├── spec.md              # Feature specification (v1.1.0)
+├── plan.md              # This file
+├── research.md          # Architecture decisions
+├── data-model.md        # Task entity definition
+├── quickstart.md        # Usage guide
+└── tasks.md             # Task breakdown (generated by /sp.tasks)
+```
+
+### Source Code (repository root)
+
+```text
+src/
+├── main.py              # CLI entry point and command routing
+├── models.py            # Task dataclass definition
+└── services.py          # TaskService with business logic
+```
+
+**Structure Decision**: Single project structure chosen per Constitution Principle III (Simplicity First). Three files provide clear separation of concerns without over-engineering.
+
+## Design Decisions
+
+### Decision 1: Task ID Strategy
+
+| Option | Description | Chosen |
+|--------|-------------|--------|
+| A | Auto-increment integer IDs | ✅ Yes |
+| B | UUIDs | No |
+
+**Rationale**: Auto-increment integers are simpler, human-readable, and sufficient for single-user in-memory operation. UUIDs add unnecessary complexity for Phase I scope.
+
+### Decision 2: Storage Approach
+
+| Option | Description | Chosen |
+|--------|-------------|--------|
+| A | In-memory dictionary (Dict[int, Task]) | ✅ Yes |
+| B | In-memory list | No |
+| C | File/database persistence | No (out of scope) |
+
+**Rationale**: Dictionary provides O(1) lookup by ID, which is needed for update, delete, and toggle operations. List would require O(n) search.
+
+### Decision 3: CLI Parsing
+
+| Option | Description | Chosen |
+|--------|-------------|--------|
+| A | Python argparse (standard library) | ✅ Yes |
+| B | click (third-party) | No |
+| C | typer (third-party) | No |
+
+**Rationale**: argparse is part of Python standard library, satisfying NFR-002. Third-party frameworks violate the constraint and add unnecessary dependencies.
+
+### Decision 4: Error Handling Strategy
+
+| Option | Description | Chosen |
+|--------|-------------|--------|
+| A | Return error messages (no exceptions for user errors) | ✅ Yes |
+| B | Raise custom exceptions | No |
+
+**Rationale**: Simple string error messages are sufficient for CLI feedback. Custom exception hierarchy adds complexity without benefit for Phase I.
+
+## CLI Command Interface
+
+| Command | Arguments | Description | Maps to FR |
+|---------|-----------|-------------|------------|
+| `add` | `--title`, `--description` | Create new task | FR-001 to FR-004 |
+| `list` | (none) | Show all tasks | FR-005, FR-006 |
+| `update` | `--id`, `--title`, `--description` | Modify task | FR-007, FR-008 |
+| `delete` | `--id` | Remove task | FR-009 |
+| `complete` | `--id` | Toggle completion | FR-010 |
+
+**Error Handling** (FR-011, FR-012):
+- Invalid ID format → "Error: Invalid task ID"
+- Task not found → "Error: Task {id} not found"
+- Empty title → "Error: Title is required"
+
+## Implementation Phases
+
+### Phase 1: Foundation (Setup)
+
+- Create project structure (src/ directory)
+- Implement Task dataclass in models.py
+- Implement TaskService in services.py with storage
+
+### Phase 2: Core Features (P1 Priority)
+
+- Implement add command (US1)
+- Implement list command (US2)
+- Validate against acceptance scenarios
+
+### Phase 3: Status Management (P2 Priority)
+
+- Implement complete command (US3)
+- Validate toggle behavior
+
+### Phase 4: Task Modification (P3 Priority)
+
+- Implement update command (US4)
+- Implement delete command (US5)
+- Complete error handling
+
+### Phase 5: Validation
+
+- Manual testing against all acceptance scenarios
+- Verify quality gates pass
+- Create README.md
+
+## Testing Strategy
+
+**Approach**: Manual CLI execution (no automated tests in Phase I)
+
+**Test Scenarios**:
+
+1. **Add multiple tasks** → Verify unique IDs assigned
+2. **List empty state** → Verify "no tasks" message
+3. **List with tasks** → Verify all fields displayed
+4. **Update valid ID** → Verify field changes
+5. **Update invalid ID** → Verify error message
+6. **Delete valid ID** → Verify task removed
+7. **Delete invalid ID** → Verify error message
+8. **Toggle completion** → Verify status changes
+9. **Toggle non-existent** → Verify error message
+10. **Empty title** → Verify rejection
+
+## Complexity Tracking
+
+> No violations detected. All decisions align with Constitution Principle III (Simplicity First).
+
+| Aspect | Decision | Justification |
+|--------|----------|---------------|
+| Files | 3 source files | Clear separation without over-engineering |
+| Dependencies | stdlib only | NFR-002 compliance |
+| Storage | dict | O(1) lookup, sufficient for in-memory |
+| ID | auto-increment | Human-readable, simple |
+
+---
+
+**Plan Version**: 1.0.0
+**Author**: Claude Code
+**Status**: Ready for /sp.tasks
